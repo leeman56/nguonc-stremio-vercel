@@ -13,7 +13,7 @@ const CATALOGS = [
 
 const manifest = {
   id: "community.nguonc.stremio",
-  version: "2.1.1",
+  version: "2.1.2",
   name: "NguonC",
   description: "Catalog phim NguonC; ưu tiên stream HLS/MP4 trực tiếp, fallback link embed.",
   logo: "https://phim.nguonc.com/favicon.ico",
@@ -41,10 +41,22 @@ async function api(path) {
   if (cached && Date.now() - cached.time < CACHE_TTL) return cached.data;
 
   const response = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "NguonC-Stremio-Addon/2.0" },
-    signal: AbortSignal.timeout(15000)
+    headers: {
+      "accept": "application/json, text/plain, */*",
+      "accept-language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "referer": "https://phim.nguonc.com/",
+      "origin": "https://phim.nguonc.com",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "same-origin"
+    },
+    signal: AbortSignal.timeout(20000)
   });
-  if (!response.ok) throw new Error(`NguonC API HTTP ${response.status}`);
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => "")).slice(0, 300).replace(/\s+/g, " ");
+    throw new Error(`NguonC API HTTP ${response.status} at ${url}${detail ? `: ${detail}` : ""}`);
+  }
   const data = await response.json();
   cache.set(url, { time: Date.now(), data });
   return data;

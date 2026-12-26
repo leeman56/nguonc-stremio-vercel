@@ -35,10 +35,3 @@ This package adapts the existing NguonC v2 add-on to Vercel Node.js Functions. I
 ## Environment variables
 
 - `NGUONC_API` (optional): defaults to `https://phim.nguonc.com/api`.
-
-
-## Fix release (2.1.1)
-
-The Vercel adapter calls the SDK interface using its positional signature:
-`addon.get(resource, type, id, extra)`. This avoids passing the entire request
-object as the resource name.

@@ -1,6 +1,6 @@
 {
   "name": "nguonc-stremio-vercel",
-  "version": "2.1.0",
+  "version": "2.1.2",
   "private": true,
   "description": "NguonC Stremio Add-on deployed as Vercel Node.js Function",
   "main": "addon.js",
