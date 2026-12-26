@@ -13,7 +13,7 @@ const CATALOGS = [
 
 const manifest = {
   id: "community.nguonc.stremio",
-  version: "2.0.0",
+  version: "2.1.1",
   name: "NguonC",
   description: "Catalog phim NguonC; ưu tiên stream HLS/MP4 trực tiếp, fallback link embed.",
   logo: "https://phim.nguonc.com/favicon.ico",

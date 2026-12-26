@@ -45,7 +45,7 @@ module.exports = async function handler(req, res) {
       if (Array.isArray(extra[key])) extra[key] = extra[key][0];
     }
 
-    const result = await addon.get({ resource, type, id, extra });
+    const result = await addon.get(resource, type, id, extra);
     return send(res, 200, result || {});
   } catch (error) {
     console.error("NguonC Vercel handler error:", error);
