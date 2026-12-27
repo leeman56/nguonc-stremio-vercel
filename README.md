@@ -1,37 +1,43 @@
-# NguonC Stremio Add-on — Vercel edition
+# NguonC Stremio Add-on — Vercel v2.2.0
 
-This package adapts the existing NguonC v2 add-on to Vercel Node.js Functions. It does not run a persistent server; each Stremio request is handled by `/api/index.js`.
+Combined implementation based on the existing Vercel project and the public `vntricky/nguonc-streamio` Space logic. It keeps Vercel Functions and adds more complete catalog, metadata, episode and stream handling.
 
-## Deploy with GitHub + Vercel (free Hobby)
+## Features
 
-1. Extract this ZIP.
-2. Create a new **private or public** GitHub repository and upload the *contents* of this folder (the `api` folder, `addon.js`, `package.json`, and `vercel.json` must be at repository root).
-3. In Vercel, choose **Add New → Project**, import that repository, keep Framework Preset as **Other**, and deploy. No build command or output directory is required.
-4. In Project → Settings → Environment Variables, optionally add `NGUONC_API` with value `https://phim.nguonc.com/api`, then redeploy. (The same value is already the default.)
-5. After deployment, open `https://YOUR-PROJECT.vercel.app/manifest.json`. It should return the NguonC manifest JSON.
-6. Install this URL in Stremio: `https://YOUR-PROJECT.vercel.app/manifest.json`.
+- Catalogs: latest movies, latest series, movies, series, animation and TV shows.
+- Search via NguonC `/films/search?keyword=...`.
+- Pagination: Stremio `skip` is converted to NguonC pages using the observed 10 items/page API response.
+- Metadata: `/film/{slug}`, poster, background, description, genres, year and series episode list.
+- Streams: emits a direct `url` only when NguonC actually returns a URL ending in `.m3u8` or `.mp4`; otherwise emits `externalUrl` for an embed URL.
+- Diagnostic `/health` endpoint and informative Vercel runtime logs.
+- CORS for Stremio clients.
 
-## Test endpoints
+## Deploy
 
-- `/` — health/status JSON
-- `/manifest.json` — Stremio manifest
-- `/catalog/movie/latest.json` — latest catalog
+1. Upload the contents of this folder to the existing GitHub repository folder `nguonc-stremio-vercel/` (same level as `api/`, `addon.js`, `package.json`, `vercel.json`).
+2. Commit changes and wait for Vercel deployment.
+3. Keep Vercel Root Directory set to `nguonc-stremio-vercel` if the files remain in that subfolder.
+4. No environment variable is required for the default API URL. Optional variables are documented in `.env.example`.
 
-## Important playback notes for Stremio IPA 2.1.4 / iOS 15.8.8
+## Test URLs
 
-- HTTPS is provided by Vercel, which is suitable for remote access from iPhone.
-- Direct playback is returned only when NguonC explicitly supplies a direct `.m3u8` or `.mp4` URL. Otherwise the add-on returns the episode embed as `externalUrl`; whether that external player flow works depends on the IPA build and iOS player support.
-- This add-on does not proxy video bytes. Video bandwidth is served by the media host, not Vercel.
-- The current Vercel adapter maps the Stremio protocol to one Node.js function. Vercel Hobby function maximum duration is 300 seconds; normal catalog/meta/stream lookups should complete well before that, but slow upstream API responses can still fail.
-- Serverless memory cache is best-effort and may reset between invocations.
+- `/health`
+- `/manifest.json`
+- `/catalog/movie/latest.json`
+- `/catalog/series/latest-series.json`
+- `/catalog/movie/movies.json`
+- `/catalog/series/series.json`
 
-## Troubleshooting
+## Important: NguonC HTTP 403
 
-- `NOT_FOUND` at `/manifest.json`: check that `api/`, `addon.js`, `package.json`, and `vercel.json` are at repository root, not one folder deeper.
-- `FUNCTION_INVOCATION_TIMEOUT` or empty catalogs: check Vercel Runtime Logs and whether `https://phim.nguonc.com/api` is reachable.
-- If the manifest opens in Safari but Stremio refuses it, confirm the complete URL ends in `/manifest.json`, then try reinstalling the add-on.
-- A valid manifest does not prove that every NguonC API route or every embed is playable. API response formats can change.
+The earlier Vercel logs showed NguonC returning HTTP 403 to requests originating from Vercel, while a browser on the user's PC could retrieve the API. This is an upstream access restriction, not a Stremio catalog-format issue. This release improves logging and request handling but cannot guarantee removal of a provider-side 403. Do not use header spoofing, rotating proxies, or an unapproved relay to bypass provider restrictions. If NguonC requires an API key or allowlisted server IP, obtain the credential/permission from NguonC and configure only the header they specify using `NGUONC_AUTH_HEADER` and `NGUONC_AUTH_VALUE`.
 
-## Environment variables
+## Direct playback and iOS
 
-- `NGUONC_API` (optional): defaults to `https://phim.nguonc.com/api`.
+The add-on returns HLS/MP4 direct streams only if the API supplies a real direct media URL. The code does not scrape player pages, decrypt tokens, bypass DRM, or transform embed pages into direct streams. Embed URLs are returned as Stremio `externalUrl`; whether the Stremio IPA 2.1.4 on iOS 15.8.8 can open a particular embed depends on that embed provider and the app's external-browser/player handling. The source repository used an iframe wrapper; this project deliberately avoids proxying arbitrary iframe pages because of provider restrictions and security concerns.
+
+## Notes
+
+- The API sample showed `items_per_page: 10`; pagination uses that observed value. If NguonC changes it, update `PAGE_SIZE` in `addon.js`.
+- The animation and TV-show endpoints are retained from the previous Vercel code and should be treated as experimental until verified against the live API.
+- A successful Vercel deployment does not prove NguonC API access. Check Function logs for `HTTP 403`, timeout, or invalid JSON.

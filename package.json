@@ -1,19 +1,11 @@
 {
   "name": "nguonc-stremio-vercel",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": true,
-  "description": "NguonC Stremio Add-on deployed as Vercel Node.js Function",
+  "description": "NguonC Stremio add-on for Vercel Node.js Functions",
   "main": "addon.js",
-  "scripts": {
-    "start": "vercel dev"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "stremio-addon-sdk": "^1.6.10"
-  },
-  "devDependencies": {
-    "vercel": "^41.0.0"
-  }
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "vercel dev" },
+  "dependencies": { "stremio-addon-sdk": "^1.6.10" },
+  "devDependencies": { "vercel": "^41.0.0" }
 }
